@@ -1,0 +1,12 @@
+psi_alert: 0.25
+missing_increase: 0.10
+score_psi_alert: 0.10
+min_requests: 1000
+
+window_minutes: 60
+cooldown_hours: 6
+
+top_features: 20
+extra_features:
+  - EXT_SOURCE_3
+  - CREDIT_INCOME_RATIO
