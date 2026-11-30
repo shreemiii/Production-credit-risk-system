@@ -1,62 +1,81 @@
-# Model card: credit-risk (draft)
+# Model card: credit-risk (Week 7 final)
 
-**Team:** Credit Risk Project Team  
-**Last updated:** November 22, 2026  
-**Status:** Week 6 draft; to be finalized in Week 7
+**Team:** Group 3 — Shreem Dixit, Soumith Vallapalli, and Yousef  
+**Last updated:** November 30, 2026  
+**Status:** Academic prototype; Week 7 champion/challenger decision completed; production cloud automation requires separate evidence.
 
 ## Model details
 
-- **Registered model:** `models:/credit-risk@staging`, version **1**.
-- **Algorithm:** tuned gradient-boosting classification pipeline with probability calibration; preprocessing and calibrated model are exported together.
-- **Inputs:** **20 model features**.
-- **Decision rule:** reject when estimated default probability is **≥ 0.085 (8.5%)**, otherwise approve. The cutoff was selected using the project's stated **10:1 relative cost setting**; the exact loss-matrix convention should be checked against the evaluation configuration before external publication.
-- **Live prototype:** `https://credit-risk-api-1007537952235.us-central1.run.app` (passed the Week 6 live-service checker on November 22, 2026).
-- **Owner:** Credit Risk Project Team; assign a named model owner and compliance reviewer before any external deployment.
+- **Current serving champion:** MLflow `credit-risk` version **1**; model-folder deployment `gs://credit-risk-models-group3-513720/models/v1/`.
+- **Challenger evaluated:** version **2**, registered in MLflow but **not promoted**.
+- **Decision:** **KEEP champion v1**, because the challenger had one unexpected model-test failure under the existing quality gate. No override was used.
+- **Algorithm:** tuned histogram-based gradient-boosted classifier with probability calibration, packaged with preprocessing.
+- **Inputs:** 20 selected engineered features.
+- **Champion threshold:** reject at predicted default probability **≥ 0.085**. The challenger threshold was **0.095**.
+- **Relative cost setting:** approving a defaulter costs 10 units; rejecting a good applicant costs 1 unit.
+- **Live service:** https://credit-risk-api-1007537952235.us-central1.run.app
+- **Owner:** Group 3; assign named operational and compliance owners before any use outside this academic prototype.
 
-## Intended use
+## Intended use and prohibited interpretations
 
-The API estimates default risk for an applicant represented in the feature store, to support an internal demonstration of model-assisted credit assessment, explanation, and monitoring. It should be treated as **decision support**, with meaningful human review for adverse decisions. It is **not validated for autonomous real-world lending, regulatory compliance, consumers outside the sampled dataset, or applicants with unknown feature quality**. The API returns approve/reject recommendations in the prototype, but those should not be equated with authorized production lending decisions.
+This prototype demonstrates risk scoring and decision support for a simulated credit-assessment workflow. It takes applicant features, estimates default probability, and returns a recommendation based on a cost-sensitive threshold. It is **not approved for real autonomous lending**, use with new populations without validation, or claims of regulatory compliance. Any real deployment would require human oversight, appropriate explanations, bias and privacy review, applicant consent and appeals, and review of permissible features.
 
-## Data
+## Training and production data
 
-The source is the **Home Credit Default Risk** dataset on Kaggle, using a reproducibly sampled **5,000-applicant** modeling dataset and a fixed train/validation split. Each row represents one credit applicant; the target denotes whether the applicant defaulted (`TARGET=1`) or did not (`TARGET=0`). The held-out validation set contains **1,000 applicants**, **81 of whom defaulted** (38 in F and 43 in M groups). External/bureau, earlier-loan, installment, and other joined history features were engineered in Week 2. The local exported feature store has **8,000 applicants**, including **3,000 additional production-batch applicants** for demonstrations; those extra applicants are not added to the original training/validation evaluation sample.
+The modeling source is Kaggle's **Home Credit Default Risk** dataset. The original reproducible sample contains **5,000 applicants**, split into **4,000 training** and **1,000 validation** applicants. The original validation sample has **81 defaults**. Data preparation joins historical bureau, loan, installment and other related information into applicant-level features; preprocessing handles missing and sentinel values. The model uses 20 selected features after pruning.
 
-Known data issues include missing `EXT_SOURCE_*` values and source-system sentinel values (including `DAYS_EMPLOYED`) requiring consistent cleaning. The project's preprocessing and data card should be treated as the authoritative source for exact cleaning rules. **Dataset licensing and permitted reuse must be checked against the dataset's current terms before redistribution or real-world use.** See [data card](data_card.md).
+Week 6 generated two simulated live batches of 1,000 applicants. Week 7 joined both batches' recorded predictions with the now-available outcomes. The initial log export was incomplete, but a later recovery produced 2,001 logs including all **2,000** batch predictions. The challenger was trained using **4,000 original training rows and 1,436 labeled production rows**. The remaining **564 production rows** served as a fixed recent evaluation slice.
 
-## Performance
+Data limitations include a historical sample, possible dataset-selection effects, missing `EXT_SOURCE_*` values and employment-related sentinel values. Consult [data_card.md](data_card.md) for more detail and verify dataset usage rights independently.
 
-On the 1,000-applicant held-out validation sample:
+## Performance and real-world behavior within the simulation
 
-- **ROC AUC:** **0.747**, with reported interval **[0.693, 0.801]**.
-- **Evaluation cost:** **0.533 per applicant**, at threshold **0.085**, under the project's cost metric.
-- **Approval rate:** approximately **74.7%** of validation applicants.
-- **Observed defaulters:** **81** (about 8.1% of validation), which limits precision for subgroup measures.
-- **Calibration:** aggregate group mean scores differ from observed default rates (F: 7.1% predicted vs 5.7% actual; M: 10.1% vs 13.0%); calibration reliability requires more granular evaluation.
-- **Baseline comparison:** the prior gate reported approximately **0.746 AUC**, versus **0.747** for this model; this near-equality should not be portrayed as a meaningful improvement without an appropriate comparison test. Earlier training experiments used different splits/configurations and are not directly comparable.
+| Metric | Original validation | Live Batch 1 | Live Batch 2 |
+|---|---:|---:|---:|
+| Applicants | 1,000 | 1,000 | 1,000 |
+| Default rate | 8.1% | 10.0% | 16.0% |
+| Mean predicted risk | 8.1% | 9.0% | 9.2% |
+| ROC AUC | 0.746 | 0.735 | 0.700 |
+| Cost per applicant | 0.524 | 0.652 | 0.900 |
+| Approval rate | 74.7% | 72.1% | 68.8% |
+| Bad rate among approved | 4.3% | 6.0% | 9.9% |
+
+The validation ROC AUC interval previously reported was approximately **[0.693, 0.801]**; subgroup and batch estimates are also subject to sampling uncertainty. Batch 2 demonstrates that apparently stable average predicted risk can conceal worsening realized outcomes: its default rate reached 16% while the mean risk score remained 9.2%. The Batch 2 realized cost was **0.376 units per applicant higher** than validation. See [outcomes.md](../reports/retrain/outcomes.md).
+
+## Challenger evaluation and promotion gate
+
+The challenger was evaluated under its own threshold of 0.095 and compared against champion v1 at 0.085. On validation, the champion/challenger AUC values were **0.746/0.750** and costs were **0.524/0.553**. On the 564-applicant recent holdout, AUC values were **0.742/0.740** and costs were **0.736/0.704**. The paired 95% confidence intervals for their differences included zero, so no reliable performance improvement was established.
+
+The quality gate passed minimum validation AUC, maximum validation cost, and maximum AUC-drop rules. It **failed the model-test rule** with one strict unexpected pass treated as a test failure. The higher-income directionality test had previously been marked expected-to-fail; the challenger unexpectedly met it, prompting a required review rather than automatic promotion. A separate gender-invariance test remains a known expected failure. The rule therefore returned **KEEP**, leaving v1 active. See [comparison.md](../reports/retrain/comparison.md) and [decision_record.md](decision_record.md).
 
 ## Explanations
 
-SHAP's tree-based explainer analyzes the underlying gradient-boosted model (before probability calibration). It ranks features by **mean absolute SHAP contribution** across the validation set. The top three features in the Wednesday run were **`EXT_SOURCE_2`, `EXT_SOURCE_3`, and `EXT_SOURCE_1`**. Local explanations were generated for **three rejected validation applicants**: highest-risk, typical decline, and borderline decline. Each shows features that most increased modeled default risk and provides typical training values for context. SHAP contributions are expressed on the **underlying model scale**, not a calibrated probability change, and are associations/explanations of model behavior rather than causal reasons. See [global SHAP chart](../reports/explain/shap_global.png) and [individual explanations](../reports/explain/explanations.md).
+Global and local SHAP analysis was conducted on the underlying gradient-boosted estimator. Leading global drivers included `EXT_SOURCE_2`, `EXT_SOURCE_3`, and `EXT_SOURCE_1`. Local explanations were prepared for high-risk, typical and borderline declined cases. SHAP values reflect the behavior of the fitted estimator, **not causal effects** or guaranteed changes in calibrated probability. They are also not independently sufficient for legally compliant adverse-action notices. See [explanations.md](../reports/explain/explanations.md).
 
-## Fairness
+## Fairness and representation
 
-On the held-out validation set, the approval rate was **78.9% for F** versus **66.2% for M** (**12.76 percentage-point gap**). FPR was **18.9% for F** versus **29.5% for M** (**10.65 percentage-point gap**). By age, approval ranged from **56.6% (18–29)** to **90.3% (60+)**, with FPR ranging from **40.2%** to **8.5%**. These differences may reflect both differing observed default rates and disparate model errors; the present analysis does not determine causality or legal compliance. Every age-band TPR estimate has fewer than 30 defaulters and is marked unreliable. A gender-proxy classifier using the other features achieved **AUC 0.742**, so dropping `CODE_GENDER` alone would not ensure the model contains no gender-related information. See [fairness analysis](fairness_analysis.md) for full tables, Wilson intervals, and recommendations.
+On the original validation set, approval was **78.9% for F** and **66.2% for M**, a **12.76 percentage-point gap**. False-positive rates were **18.9% for F** and **29.5% for M**. Age-based approval ranged from **56.6% (18–29)** to **90.3% (60+)**. Several subgroup true-positive-rate estimates were based on fewer than 30 defaults and are unreliable. A model predicting gender from the remaining features achieved **AUC 0.742**, demonstrating that excluding an explicit sensitive column does not remove all related information. These results warrant investigation rather than a claim of fairness or unfairness established by one metric. See [fairness_analysis.md](fairness_analysis.md).
 
-## Monitoring
+## Monitoring, alerting, and automation
 
-Each API decision is logged as a JSON record containing a request identifier, timestamp, model version, applicant identifier, overrides, features supplied to the model, predicted probability, decision, and threshold. Logs are exported from **Cloud Logging** and compared with reference training/validation feature distributions using **PSI**, **KS**, and **Evidently** drift reports.
+The API logs request identifiers, timestamps, model metadata, supplied features, probabilities, decisions and thresholds to Cloud Logging. Monitoring compares production inputs and scores with reference data using PSI and additional drift diagnostics. Recovered Batch 2 analysis identified major changes in `EXT_SOURCE_3` (**PSI ~0.5345**) and `CREDIT_INCOME_RATIO` (**PSI ~0.2605**); missingness in `EXT_SOURCE_3` rose from **19.95% to 53.5%**.
 
-In the November 22 local monitoring run, the downloaded export contained **1,802 total records**: **885 Batch 1** and **916 Batch 2** matching the expected production batches, plus one additional record. Both batches were expected to have 1,000 each; **199 matching batch records were missing from this export**. This is a log-completeness limitation, and the Week 6 Monday checkpoint had not passed. Batch 2 showed **major drift in `EXT_SOURCE_3` (PSI 0.528)** and **moderate drift in `CREDIT_INCOME_RATIO` (PSI 0.246)**; Evidently flagged **2 of 20** columns in Batch 2, versus **1 of 20** in Batch 1. An alerting policy should monitor major PSI drift, input missingness, score drift, completeness of logs, and group-level disparities once observed outcomes are available. **Specific alert thresholds and remediation owners are not established in the supplied results**; they must be documented before production use. See [monitoring report](monitoring_report.md) and `reports/monitoring/summary.json` (the latter is a local-generated diagnostic file).
+The Week 7 drift configuration specifies **feature PSI ≥ 0.25**, **missingness increase ≥ 0.10**, **score PSI ≥ 0.10**, **minimum 1,000 requests**, a **60-minute window**, and a **6-hour cooldown**. A local automated retrain exercised the challenger training and gate and returned KEEP. Cloud Scheduler, the drift-check Cloud Run function and Cloud Build are designed to complete the automated workflow; **their live deployment status must be demonstrated with links and build evidence in [automation.md](automation.md)** rather than inferred from source code. Monitoring does not eliminate the need to wait for real outcome labels before judging a model's effectiveness.
 
-## Limitations
+## Limitations and safeguards
 
-- Small, fixed validation dataset, with **81 defaulters** and low precision for subgroup TPR estimates; reported metrics may not generalize.
-- Missing values, source-specific sentinel values, changing upstream schemas, or applicants outside the original data distribution can invalidate scores.
-- SHAP explains the fitted model, not causality; model behavior and input patterns can change over time.
-- The cloud logging export is incomplete for the two known batches, and population-drift estimates may not fully reflect all traffic.
-- **Live default outcomes are not yet available**, so online discrimination, realized default risk, and actual costs cannot be confirmed.
-- Real-world adverse-action explanations, feature permissibility, consent, privacy, and performance across additional protected/intersectional groups have not been validated.
+- The sample is small, dated and not representative of a particular lender's full population; subgroup estimates may be particularly unstable.
+- The prototype uses simulated production batches; results should not be transferred directly to a real lending population.
+- The original export lacked 199 batch records until further Cloud Logging recovery, showing the importance of log reconciliation.
+- Some drift statistics changed considerably after recovery, especially score PSI; these require validation before setting operational thresholds.
+- The raw field `AMT_INCOME_TOTAL` was pruned from the model's 20 features, but one provided checker still expected it. The implemented reference monitors selected features including `CREDIT_INCOME_RATIO`; this mismatch is documented, not hidden.
+- Serialized model loading showed scikit-learn cross-version warnings in a local environment; reproduce inference with pinned compatible packages before interpreting new outputs.
+- A passing local retrain pipeline does not prove that the scheduled live cloud trigger has executed successfully.
+- SHAP is not causal; social and historical biases can persist through proxy features; regulatory, fairness, privacy, security and explainability reviews remain necessary.
+- Serving-model changes require a reviewed quality gate, a recorded decision, and reversible versioned bundles. The recorded 29-second Cloud Run operation was a same-version restart, **not** a demonstrated v2-to-v1 rollback.
 
-## Ethical considerations
+## Human oversight and governance
 
-A **false positive** (declining a non-defaulter) may unfairly exclude a creditworthy applicant from credit, with potentially serious personal consequences. A **false negative** (approving an applicant who later defaults) may harm the applicant and lender. Gender- and age-associated disparities require a documented fairness investigation before production use, particularly because both attributes occur among model features. Appropriate safeguards include legal/compliance review, auditable decisions, human review and appeal mechanisms, clear applicant-facing explanations, privacy-preserving log access, ongoing feature/performance/fairness monitoring, and scheduled reassessment as outcomes become available.
+Before any lending use, require a designated model owner, approved operating thresholds, complete audit trails, restricted access to private applicant logs, incident response and rollback procedures, independent fairness testing, model-risk review, human review of adverse decisions, and a mechanism for applicants to request reconsideration. Do not automatically promote a model solely because drift occurred or a narrow cost metric improved.
+
+**Related documentation:** [decision record](decision_record.md), [fairness analysis](fairness_analysis.md), [monitoring report](monitoring_report.md), [runbook](runbook.md), [automation evidence](automation.md), and [final report](final_report.md).
