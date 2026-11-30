@@ -69,7 +69,7 @@ def performance(y_true: ArrayLike, scores: ArrayLike, threshold: float,
         - Convert with ``np.asarray`` first; ``approved = scores < threshold``.
         - ``y[approved].mean()`` is the bad rate among the approved.
     """
-    
+
     y = np.asarray(y_true)
     p = np.asarray(scores)
 
