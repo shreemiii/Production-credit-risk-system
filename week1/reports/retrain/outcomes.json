@@ -1,0 +1,55 @@
+{
+  "model_version": "1",
+  "threshold": 0.085,
+  "validation": {
+    "n": 1000,
+    "n_default": 81,
+    "default_rate": 0.081,
+    "mean_score": 0.08125911748998765,
+    "auc": 0.7457717056919088,
+    "cost": 0.524,
+    "approval_rate": 0.747,
+    "bad_rate_approved": 0.0428380187416332
+  },
+  "batches": {
+    "1": {
+      "real": {
+        "n": 1000,
+        "n_default": 100,
+        "default_rate": 0.1,
+        "mean_score": 0.09007722138650756,
+        "auc": 0.7346277777777778,
+        "cost": 0.652,
+        "approval_rate": 0.721,
+        "bad_rate_approved": 0.059639389736477116
+      },
+      "monitoring_said": {
+        "approval_rate": 0.721,
+        "mean_score": 0.0901,
+        "score_psi": 3.5109,
+        "features_major": 0
+      },
+      "cost_change_vs_validation": 0.128
+    },
+    "2": {
+      "real": {
+        "n": 1000,
+        "n_default": 160,
+        "default_rate": 0.16,
+        "mean_score": 0.09212785024953896,
+        "auc": 0.6996354166666666,
+        "cost": 0.9,
+        "approval_rate": 0.688,
+        "bad_rate_approved": 0.09883720930232558
+      },
+      "monitoring_said": {
+        "approval_rate": 0.688,
+        "mean_score": 0.0921,
+        "score_psi": 3.4595,
+        "features_major": 2
+      },
+      "cost_change_vs_validation": 0.376
+    }
+  },
+  "source": "cloud_logging"
+}
