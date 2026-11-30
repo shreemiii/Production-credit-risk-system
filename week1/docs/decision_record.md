@@ -150,3 +150,15 @@ The model-info endpoint confirmed version 1, threshold 0.085, and 20 features. T
 The Wednesday automated retraining pipeline was also tested locally using a simulated bucket. It trained a challenger on 5,436 applicants, registered version 3 locally, and independently returned KEEP because of the model-test gate failure. This verified the local automated decision process without changing the live Cloud Run deployment.
 
 Live deployment of the Wednesday automated loop requires separate verification.
+
+## 7. Known Week 7 checker compatibility limitation
+
+The provided Week 7 checker requires monitoring AMT_INCOME_TOTAL. However, our Week 3 feature-pruning process removed this raw feature from the champion's selected 20 features while retaining CREDIT_INCOME_RATIO.
+
+The provided drift reference generator rejects extra features that are not part of the model. Additionally, the deployed feature store does not contain AMT_INCOME_TOTAL.
+
+Our drift configuration therefore monitors EXT_SOURCE_3 and CREDIT_INCOME_RATIO, both of which exhibited major drift during Batch 2, alongside the other selected model features.
+
+All seven Wednesday unit tests passed, and the local automated retraining pipeline completed successfully. We retained the original checker and did not fabricate reference statistics or modify the deployed model to satisfy a hardcoded check.
+
+Monitoring raw income independently would require extending the feature store, prediction logging, and drift reference generation. This remains a future improvement.
