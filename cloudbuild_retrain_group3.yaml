@@ -28,9 +28,7 @@ steps:
         gcloud storage cp gs://${_BUCKET}/training/store_extension.parquet \
           gs://${_BUCKET}/training/labels.parquet data/production/
         gcloud run services describe ${_SERVICE} --region=${_REGION} --format=json \
-          | python3 -c "import json,sys; env=json.load(sys.stdin)['spec']['template']['spec']['containers'][0].get('env',[]); print(next(e['value'] for e in env if e['name']=='MODEL_BUCKET'))" \
-          > data/cloudretrain/champion.txt
-        echo "Champion folder: $$(cat data/cloudretrain/champion.txt)"
+          > data/cloudretrain/service.json
 
   # 2. Retrain, compare, gate, decide, register (your code: src/cloud_retrain.py).
   - id: retrain
@@ -41,6 +39,7 @@ steps:
       - -c
       - |
         set -euo pipefail
+        python -c "import json; from pathlib import Path; service=json.loads(Path('data/cloudretrain/service.json').read_text()); env=service['spec']['template']['spec']['containers'][0].get('env', []); folder=next(e['value'] for e in env if e['name']=='MODEL_BUCKET'); Path('data/cloudretrain/champion.txt').write_text(folder + '\\n'); print('Champion folder:', folder)"
         pip install --quiet --no-cache-dir -r requirements.txt
         python -m src.cloud_retrain --bucket gs://${_BUCKET} \
           --champion "$$(cat data/cloudretrain/champion.txt)" --out data/cloudretrain
