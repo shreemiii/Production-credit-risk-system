@@ -8,8 +8,8 @@ environment variable ``PREDICTION_LOG_FILE`` and the same lines are also appende
 file.
 
 A record answers, for any decision, months later: which request, when, which model version,
-what went in (the features the model actually received, after the feature store lookup and
-any overrides), and what came out. Without it you cannot see drift, and you cannot explain
+what went in (the model features and any monitoring-only fields, after the feature store lookup
+and any overrides), and what came out. Without it you cannot see drift, and you cannot explain
 a decision to a customer or a regulator.
 
 Logging must never break a prediction: if writing the log fails, the customer still gets
@@ -53,7 +53,7 @@ def build_record(request: PredictRequest, row: pd.DataFrame,
 
     Args:
         request: what the caller sent (the id, and any amounts they overrode).
-        row: the one-row DataFrame the model scored (from ``build_features``).
+        row: the one-row DataFrame of scoring and monitoring fields from ``build_features``.
         response: what /predict answers.
 
     Returns:

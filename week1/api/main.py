@@ -19,7 +19,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException  # noqa: F401  (HTTPException is for you to use)
 
 from api.bundle import Bundle, load_bundle
-from api.features import UnknownApplicant, build_features  # noqa: F401
+from api.features import INCOME_FIELD, UnknownApplicant, build_features
 from api.prediction_log import log_prediction
 from api.schemas import ModelInfo, PredictRequest, PredictResponse  # noqa: F401
 
@@ -88,12 +88,17 @@ def predict(request: PredictRequest) -> PredictResponse:
     not fit ``PredictRequest`` with a 422.
     """
     b = bundle()
+    log_features = b.features
+    if INCOME_FIELD not in b.features and (
+        INCOME_FIELD in b.store.columns or request.AMT_INCOME_TOTAL is not None
+    ):
+        log_features = [*b.features, INCOME_FIELD]
     try:
-        row = build_features(request, b.store, b.features)
+        row = build_features(request, b.store, log_features)
     except UnknownApplicant as err:
         raise HTTPException(status_code=404, detail=str(err)) from err
 
-    probability = float(b.model.predict_proba(row)[0, 1])
+    probability = float(b.model.predict_proba(row.loc[:, b.features])[0, 1])
     threshold = b.info["threshold"]
     response = PredictResponse(
         SK_ID_CURR=request.SK_ID_CURR,

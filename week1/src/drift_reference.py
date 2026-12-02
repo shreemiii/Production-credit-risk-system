@@ -1,7 +1,5 @@
 """The drift reference: what "normal" looks like, small enough to live in the cloud.
 
-# PROVIDED: this whole module is finished.
-
 Run it with ``python run.py reference``. The drift-check function in the cloud cannot read
 your training data (it is on your laptop, and it should stay private). So this writes only
 summaries of it, the same ones your Week 6 ``psi`` used:
@@ -29,6 +27,7 @@ import joblib
 import pandas as pd
 import yaml
 
+from api.features import INCOME_FIELD
 from src.experiment import load_training_data, load_week3_config
 from src.monitoring import bin_shares, quantile_edges
 
@@ -46,9 +45,9 @@ def watched_features(config: dict[str, Any], alerts: dict[str, Any],
         raise SystemExit(f"{SHAP} not found: python run.py explain (Week 6)")
     ranked = pd.read_csv(root / SHAP)["feature"].tolist()
     extra = list(alerts.get("extra_features") or [])
-    unknown = [f for f in extra if f not in features]
+    unknown = [f for f in extra if f not in features and f != INCOME_FIELD]
     if unknown:
-        raise SystemExit(f"extra_features {unknown} are not model features: check the names")
+        raise SystemExit(f"extra_features {unknown} are not supported: check the names")
     return list(dict.fromkeys(ranked[: int(alerts["top_features"])] + extra))
 
 
@@ -70,8 +69,9 @@ def build_reference(config: dict[str, Any]) -> dict[str, Any]:
     root = config["root"]
     alerts = yaml.safe_load((root / ALERTS).read_text())
     info = json.loads((root / MODELS / "model_info.json").read_text())
-    data = load_training_data(config, info["features"])
     watched = watched_features(config, alerts, info["features"])
+    columns = list(dict.fromkeys([*info["features"], *watched]))
+    data = load_training_data(config, columns)
     reference = {name: feature_reference(data.X_train[name], name in data.categorical)
                  for name in watched}
     model = joblib.load(root / MODELS / "model.joblib")

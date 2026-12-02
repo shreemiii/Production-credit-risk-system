@@ -10,3 +10,4 @@ top_features: 20
 extra_features:
   - EXT_SOURCE_3
   - CREDIT_INCOME_RATIO
+  - AMT_INCOME_TOTAL

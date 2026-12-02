@@ -34,6 +34,7 @@ import joblib
 import mlflow.sklearn
 import pandas as pd
 
+from api.features import OVERRIDABLE
 from src.baseline import clean_application
 from src.experiment import feature_table_path, load_week3_config
 from src.production_pool import PRODUCTION_DIR
@@ -62,7 +63,7 @@ def pinned_requirements() -> str:
 
 # PROVIDED
 def build_feature_store(config: dict[str, Any], features: list[str]) -> pd.DataFrame:
-    """One row per applicant: SK_ID_CURR plus the model's features, cleaned as in training.
+    """One row per applicant with model features and available supporting amounts.
 
     Week 6: the production applicants (python run.py pool) are added after the 5,000.
     """
@@ -72,19 +73,26 @@ def build_feature_store(config: dict[str, Any], features: list[str]) -> pd.DataF
     if missing:
         raise SystemExit(f"the feature table lacks model features {missing[:5]}: rerun "
                          "python run.py features")
-    store = table[[id_col, *features]]
     extension = config["root"] / PRODUCTION_DIR / "store_extension.parquet"
-    if extension.exists():
-        extra = pd.read_parquet(extension)
+    extra = pd.read_parquet(extension) if extension.exists() else None
+    if extra is not None:
         absent = [f for f in features if f not in extra.columns]
         if absent:
             raise SystemExit(f"{extension} lacks model features {absent[:5]}: rerun "
                              "python run.py pool")
-        overlap = set(extra[id_col]) & set(store[id_col])
+        overlap = set(extra[id_col]) & set(table[id_col])
         if overlap:
             raise SystemExit(f"{len(overlap)} production applicants are also in the sample: "
                              "rerun python run.py pool")
-        store = pd.concat([store, extra[[id_col, *features]]], ignore_index=True)
+    # Incomplete amounts could replace a valid precomputed ratio with a missing one.
+    sources = (table,) if extra is None else (table, extra)
+    supporting = [
+        name for name in OVERRIDABLE
+        if name not in features and all(name in frame and frame[name].notna().all()
+                                       for frame in sources)
+    ]
+    columns = [id_col, *features, *supporting]
+    store = pd.concat([frame[columns] for frame in sources], ignore_index=True)
     return store.reset_index(drop=True)
 
 
