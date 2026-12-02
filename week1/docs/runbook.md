@@ -50,7 +50,7 @@ gcloud run services describe credit-risk-api --region="$REGION" \
 5. Check Cloud Build history if the drift function triggered retraining. A new model must remain a challenger until it passes the quality gate. The correct action can be KEEP even when drift is severe; drift is not permission to override a failed model test.
 6. Tell the cloud owner and the rest of the team what changed, which batch was affected, and whether a build started. Record the issue in `docs/automation.md` or a PR/incident note, including links to logs and builds.
 
-**If no drift event appears:** verify the drift-check function is deployed, Cloud Scheduler is enabled, the job targets the correct authenticated URL, log permissions are available, and the expected window has enough prediction requests. The documented checker/feature mismatch for raw `AMT_INCOME_TOTAL` is a known limitation; do not create fake reference values for it.
+**If no drift event appears:** verify the drift-check function is deployed, Cloud Scheduler is enabled, the job targets the correct authenticated URL, log permissions are available, and the expected window has enough prediction requests. For raw-income alerts, confirm the current API logs contain `jsonPayload.features.AMT_INCOME_TOTAL` and the private bucket holds the updated reference.
 
 ## 2. The service is slow or failing
 

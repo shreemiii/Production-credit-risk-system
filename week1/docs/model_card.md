@@ -68,7 +68,7 @@ The Week 7 drift configuration specifies **feature PSI ≥ 0.25**, **missingness
 - The prototype uses simulated production batches; results should not be transferred directly to a real lending population.
 - The original export lacked 199 batch records until further Cloud Logging recovery, showing the importance of log reconciliation.
 - Some drift statistics changed considerably after recovery, especially score PSI; these require validation before setting operational thresholds.
-- The raw field `AMT_INCOME_TOTAL` was pruned from the model's 20 features, but one provided checker still expected it. The implemented reference monitors selected features including `CREDIT_INCOME_RATIO`; this mismatch is documented, not hidden.
+- The reference monitors `AMT_INCOME_TOTAL` alongside `CREDIT_INCOME_RATIO`. Raw income is a monitoring input. Champion v1 scores its original 20 features. Live income coverage depends on the deployed logging code and supporting amount coverage in its bundle.
 - Serialized model loading showed scikit-learn cross-version warnings in a local environment; reproduce inference with pinned compatible packages before interpreting new outputs.
 - A passing local retrain pipeline does not prove that the scheduled live cloud trigger has executed successfully.
 - SHAP is not causal; social and historical biases can persist through proxy features; regulatory, fairness, privacy, security and explainability reviews remain necessary.

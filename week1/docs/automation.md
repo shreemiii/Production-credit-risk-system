@@ -39,9 +39,36 @@ The authoritative settings are in [config/alerts.yaml](../config/alerts.yaml); t
 | window_minutes | 60 | Compare the latest hour to the frozen reference, balancing detection delay against sample size. Quiet hours may not reach the minimum. |
 | cooldown_hours | 6 | Suppress repeated build launches for the same ongoing change and limit build costs; it can delay reaction to a second distinct incident. |
 | top_features | 20 | Monitor the selected serving features. This bundle uses 20 features, not the generic course example's 164. |
-| extra_features | EXT_SOURCE_3, CREDIT_INCOME_RATIO | Explicitly retain the two features implicated in Batch 2. Raw AMT_INCOME_TOTAL is absent from the serving schema and cannot be assigned fabricated reference statistics. |
+| extra_features | EXT_SOURCE_3, CREDIT_INCOME_RATIO, AMT_INCOME_TOTAL | Retain the two Batch 2 signals and monitor annual income directly. |
 
-The unmodified final checker hardcodes AMT_INCOME_TOTAL as a watched feature. The provided reference generator only accepts model features, and this model's feature pruning removed raw income. This remains an unresolved checker compatibility failure; documenting it does not make that line pass. Any resolution must preserve the actual feature schema and the instructor's checker.
+The reference includes annual-income bins from the 4,000 training applicants. Champion v1 still scores its original 20 features. The updated API logs the effective income from the feature store or request override alongside the scoring features. Export and retrain preserve complete supporting amounts in new model bundles.
+
+## Enable income monitoring in the cloud
+
+From a checkout containing this change, build and deploy the API image with the existing v1 bundle configuration. Use a time when the previous revision's traffic is below the alert minimum, or wait for those logs to leave the one-hour window before uploading the new reference.
+
+```bash
+(
+  set -euo pipefail
+  cd "$(git rev-parse --show-toplevel)"
+  CREDIT_PROJECT=credit-risk-group3-513720
+  CREDIT_IMAGE="us-central1-docker.pkg.dev/$CREDIT_PROJECT/credit-risk/api:income-$(git rev-parse --short HEAD)"
+  CREDIT_SOURCE=$(mktemp -d)
+  git archive HEAD week1/Dockerfile week1/requirements-api.txt week1/api |
+    tar -x -C "$CREDIT_SOURCE"
+  gcloud builds submit "$CREDIT_SOURCE/week1" --project="$CREDIT_PROJECT" --tag="$CREDIT_IMAGE"
+  gcloud run services update credit-risk-api --project="$CREDIT_PROJECT" \
+    --region=us-central1 --image="$CREDIT_IMAGE"
+  curl --fail-with-body -sS https://credit-risk-api-1007537952235.us-central1.run.app/health
+)
+```
+
+Confirm health still reports model version 1. Send a sample prediction and verify its structured log contains `jsonPayload.features.AMT_INCOME_TOTAL`. Upload the checked-in reference from the repository root once that field appears.
+
+```bash
+gcloud storage cp week1/reports/monitoring/drift_reference.json \
+  gs://credit-risk-models-group3-513720/monitoring/drift_reference.json
+```
 
 ## The implemented loop, end to end
 
@@ -61,4 +88,4 @@ Wait for mature repayment outcomes before using a drifted period as supervised t
 
 ## Remaining submission verification
 
-Preserve the original and second rehearsal receipts, the alert details, and the build result. Retrieve the recorded decision of the successful alert-triggered build, verify the serving model again, and run all unchanged tests, lint and the full checker in the complete team environment. Do not mark these checks PASS based solely on successful HTTP traffic or a build launch. The raw-income reference/checker incompatibility described above remains unresolved. Keep the API, function and hourly schedule running through grading.
+Preserve the original and second rehearsal receipts, alert details, and build result. Verify the serving model and run the tests, lint and full checker in the environment that contains the original challenger registry. Keep the API, function and hourly schedule running through grading.

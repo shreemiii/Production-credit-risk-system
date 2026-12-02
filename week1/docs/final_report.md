@@ -90,7 +90,7 @@ Before a real lending deployment, we would require expanded fairness testing, an
 
 **Version and environment compatibility:** During local Week 7 report generation, loading a model saved with scikit-learn 1.9.1 under scikit-learn 1.8.0 produced compatibility warnings. The reports still ran, but the warnings demonstrated the need for reproducible pinned environments and model serialization checks.
 
-**Checker and feature-set compatibility:** The supplied Week 7 checker expected monitoring of `AMT_INCOME_TOTAL`, while our pruned 20-feature model retained `CREDIT_INCOME_RATIO` but not the original raw-income field. We documented this mismatch rather than invent statistics for an unavailable field. This highlighted how component interfaces can drift as a system evolves.
+**Checker and feature-set compatibility.** The Week 7 checker expected monitoring of raw income. Our 20-feature model uses `CREDIT_INCOME_RATIO`. We added a raw-income reference from the fixed training split and kept it separate from the scoring inputs. The monitoring rollout also requires an API revision that logs the effective income used to compute that ratio.
 
 ## 7. Next steps
 
