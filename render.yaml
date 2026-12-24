@@ -1,0 +1,24 @@
+# Free hosting for the public site: static files only. The live API runs separately.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: production-credit-risk
+    runtime: static
+    rootDir: site
+    buildCommand: npm ci && npm run build
+    staticPublishPath: out
+    envVars:
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://production-credit-risk.onrender.com
+      - key: NODE_VERSION
+        value: "22"
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

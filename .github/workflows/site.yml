@@ -1,0 +1,28 @@
+name: Site
+
+on:
+  pull_request:
+    paths: ["site/**", "week1/reports/**", ".github/workflows/site.yml"]
+  push:
+    branches: [main]
+    paths: ["site/**", "week1/reports/**", ".github/workflows/site.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Site data matches the reports
+        run: python3 site/scripts/build_results.py && git diff --exit-code site/src/lib/results.json
+      - run: npm ci
+        working-directory: site
+      - run: npm run lint && npm run typecheck && npm test && npm run build
+        working-directory: site
