@@ -1,0 +1,608 @@
+{
+ "threshold": 0.085,
+ "batches": [
+  {
+   "key": "validation",
+   "name": "Validation",
+   "n": 1000,
+   "defaults": 81,
+   "approved": 747,
+   "approvedDefaults": 32,
+   "predicted": 0.08125911748998765,
+   "auc": 0.7457717056919088,
+   "cost": 0.524
+  },
+  {
+   "key": "1",
+   "name": "Batch 1",
+   "n": 1000,
+   "defaults": 100,
+   "approved": 721,
+   "approvedDefaults": 43,
+   "predicted": 0.09007722138650756,
+   "auc": 0.7346277777777778,
+   "cost": 0.652
+  },
+  {
+   "key": "2",
+   "name": "Batch 2",
+   "n": 1000,
+   "defaults": 160,
+   "approved": 688,
+   "approvedDefaults": 68,
+   "predicted": 0.09212785024953896,
+   "auc": 0.6996354166666666,
+   "cost": 0.9
+  }
+ ],
+ "drift": {
+  "1": [
+   {
+    "feature": "YEARS_BEGINEXPLUATATION_MEDI",
+    "psi": 0.030161,
+    "missingBefore": 0.506,
+    "missingNow": 0.482,
+    "meanBefore": 0.9767,
+    "meanNow": 0.97762
+   },
+   {
+    "feature": "AMT_GOODS_PRICE",
+    "psi": 0.021708,
+    "missingBefore": 0.0005,
+    "missingNow": 0.001,
+    "meanBefore": 551160.0,
+    "meanNow": 536020.0
+   },
+   {
+    "feature": "DAYS_EMPLOYED",
+    "psi": 0.020968,
+    "missingBefore": 0.1795,
+    "missingNow": 0.167,
+    "meanBefore": -2292.5,
+    "meanNow": -2449.2
+   },
+   {
+    "feature": "CC_DRAWINGS_MEAN",
+    "psi": 0.020415,
+    "missingBefore": 0.7255,
+    "missingNow": 0.72,
+    "meanBefore": 14143.0,
+    "meanNow": 17451.0
+   },
+   {
+    "feature": "EXT_SOURCE_1",
+    "psi": 0.019265,
+    "missingBefore": 0.57,
+    "missingNow": 0.541,
+    "meanBefore": 0.50029,
+    "meanNow": 0.50988
+   },
+   {
+    "feature": "DAYS_BIRTH",
+    "psi": 0.012019,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": -15934.0,
+    "meanNow": -15950.0
+   },
+   {
+    "feature": "EXT_SOURCE_3",
+    "psi": 0.010709,
+    "missingBefore": 0.1995,
+    "missingNow": 0.188,
+    "meanBefore": 0.51128,
+    "meanNow": 0.50579
+   },
+   {
+    "feature": "CREDIT_INCOME_RATIO",
+    "psi": 0.010228,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": 4.0392,
+    "meanNow": 3.8904
+   },
+   {
+    "feature": "PREV_AMT_CREDIT_MEAN",
+    "psi": 0.0094822,
+    "missingBefore": 0.0495,
+    "missingNow": 0.048,
+    "meanBefore": 168820.0,
+    "meanNow": 166220.0
+   },
+   {
+    "feature": "OWN_CAR_AGE",
+    "psi": 0.0065049,
+    "missingBefore": 0.658,
+    "missingNow": 0.661,
+    "meanBefore": 12.31,
+    "meanNow": 12.46
+   },
+   {
+    "feature": "BUREAU_DAYS_CREDIT_MAX",
+    "psi": 0.0062169,
+    "missingBefore": 0.14525,
+    "missingNow": 0.141,
+    "meanBefore": -469.65,
+    "meanNow": -469.71
+   },
+   {
+    "feature": "FLAG_PHONE",
+    "psi": 0.0053207,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": 0.271,
+    "meanNow": 0.304
+   },
+   {
+    "feature": "EXT_SOURCE_2",
+    "psi": 0.0041988,
+    "missingBefore": 0.00225,
+    "missingNow": 0.003,
+    "meanBefore": 0.50907,
+    "meanNow": 0.50849
+   },
+   {
+    "feature": "ELEVATORS_AVG",
+    "psi": 0.0040113,
+    "missingBefore": 0.554,
+    "missingNow": 0.524,
+    "meanBefore": 0.076266,
+    "meanNow": 0.078786
+   },
+   {
+    "feature": "POS_COMPLETED_SHARE",
+    "psi": 0.0036247,
+    "missingBefore": 0.05575,
+    "missingNow": 0.055,
+    "meanBefore": 0.72757,
+    "meanNow": 0.72555
+   },
+   {
+    "feature": "INST_LATE_SHARE",
+    "psi": 0.0035705,
+    "missingBefore": 0.0485,
+    "missingNow": 0.045,
+    "meanBefore": 0.076097,
+    "meanNow": 0.081428
+   },
+   {
+    "feature": "NAME_HOUSING_TYPE",
+    "psi": 0.0030183,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": null,
+    "meanNow": null
+   },
+   {
+    "feature": "PREV_REFUSED_RATE",
+    "psi": 0.0027933,
+    "missingBefore": 0.0495,
+    "missingNow": 0.048,
+    "meanBefore": 0.11432,
+    "meanNow": 0.10552
+   },
+   {
+    "feature": "CODE_GENDER",
+    "psi": 0.0020995,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": null,
+    "meanNow": null
+   },
+   {
+    "feature": "NAME_EDUCATION_TYPE",
+    "psi": 0.0012936,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": null,
+    "meanNow": null
+   }
+  ],
+  "2": [
+   {
+    "feature": "EXT_SOURCE_3",
+    "psi": 0.53445,
+    "missingBefore": 0.1995,
+    "missingNow": 0.535,
+    "meanBefore": 0.51128,
+    "meanNow": 0.51008
+   },
+   {
+    "feature": "CREDIT_INCOME_RATIO",
+    "psi": 0.26051,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": 4.0392,
+    "meanNow": 5.7698
+   },
+   {
+    "feature": "EXT_SOURCE_2",
+    "psi": 0.018342,
+    "missingBefore": 0.00225,
+    "missingNow": 0.0,
+    "meanBefore": 0.50907,
+    "meanNow": 0.50182
+   },
+   {
+    "feature": "NAME_HOUSING_TYPE",
+    "psi": 0.016902,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": null,
+    "meanNow": null
+   },
+   {
+    "feature": "OWN_CAR_AGE",
+    "psi": 0.014619,
+    "missingBefore": 0.658,
+    "missingNow": 0.643,
+    "meanBefore": 12.31,
+    "meanNow": 10.88
+   },
+   {
+    "feature": "DAYS_BIRTH",
+    "psi": 0.014061,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": -15934.0,
+    "meanNow": -16064.0
+   },
+   {
+    "feature": "CC_DRAWINGS_MEAN",
+    "psi": 0.013263,
+    "missingBefore": 0.7255,
+    "missingNow": 0.706,
+    "meanBefore": 14143.0,
+    "meanNow": 11719.0
+   },
+   {
+    "feature": "DAYS_EMPLOYED",
+    "psi": 0.011161,
+    "missingBefore": 0.1795,
+    "missingNow": 0.188,
+    "meanBefore": -2292.5,
+    "meanNow": -2223.6
+   },
+   {
+    "feature": "BUREAU_DAYS_CREDIT_MAX",
+    "psi": 0.011057,
+    "missingBefore": 0.14525,
+    "missingNow": 0.152,
+    "meanBefore": -469.65,
+    "meanNow": -458.19
+   },
+   {
+    "feature": "PREV_AMT_CREDIT_MEAN",
+    "psi": 0.010131,
+    "missingBefore": 0.0495,
+    "missingNow": 0.055,
+    "meanBefore": 168820.0,
+    "meanNow": 168160.0
+   },
+   {
+    "feature": "AMT_GOODS_PRICE",
+    "psi": 0.0090006,
+    "missingBefore": 0.0005,
+    "missingNow": 0.001,
+    "meanBefore": 551160.0,
+    "meanNow": 540560.0
+   },
+   {
+    "feature": "EXT_SOURCE_1",
+    "psi": 0.0059773,
+    "missingBefore": 0.57,
+    "missingNow": 0.571,
+    "meanBefore": 0.50029,
+    "meanNow": 0.48815
+   },
+   {
+    "feature": "YEARS_BEGINEXPLUATATION_MEDI",
+    "psi": 0.0054439,
+    "missingBefore": 0.506,
+    "missingNow": 0.517,
+    "meanBefore": 0.9767,
+    "meanNow": 0.9768
+   },
+   {
+    "feature": "ELEVATORS_AVG",
+    "psi": 0.004854,
+    "missingBefore": 0.554,
+    "missingNow": 0.556,
+    "meanBefore": 0.076266,
+    "meanNow": 0.065527
+   },
+   {
+    "feature": "POS_COMPLETED_SHARE",
+    "psi": 0.0038313,
+    "missingBefore": 0.05575,
+    "missingNow": 0.064,
+    "meanBefore": 0.72757,
+    "meanNow": 0.72647
+   },
+   {
+    "feature": "PREV_REFUSED_RATE",
+    "psi": 0.0034099,
+    "missingBefore": 0.0495,
+    "missingNow": 0.055,
+    "meanBefore": 0.11432,
+    "meanNow": 0.11758
+   },
+   {
+    "feature": "NAME_EDUCATION_TYPE",
+    "psi": 0.0030052,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": null,
+    "meanNow": null
+   },
+   {
+    "feature": "CODE_GENDER",
+    "psi": 0.0016371,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": null,
+    "meanNow": null
+   },
+   {
+    "feature": "FLAG_PHONE",
+    "psi": 0.0010089,
+    "missingBefore": 0.0,
+    "missingNow": 0.0,
+    "meanBefore": 0.271,
+    "meanNow": 0.257
+   },
+   {
+    "feature": "INST_LATE_SHARE",
+    "psi": 0.00060993,
+    "missingBefore": 0.0485,
+    "missingNow": 0.052,
+    "meanBefore": 0.076097,
+    "meanNow": 0.076332
+   }
+  ]
+ },
+ "importance": [
+  {
+   "feature": "EXT_SOURCE_2",
+   "value": 0.29152
+  },
+  {
+   "feature": "EXT_SOURCE_3",
+   "value": 0.23454
+  },
+  {
+   "feature": "EXT_SOURCE_1",
+   "value": 0.17575
+  },
+  {
+   "feature": "DAYS_EMPLOYED",
+   "value": 0.13945
+  },
+  {
+   "feature": "INST_LATE_SHARE",
+   "value": 0.09636
+  },
+  {
+   "feature": "PREV_REFUSED_RATE",
+   "value": 0.08807
+  },
+  {
+   "feature": "OWN_CAR_AGE",
+   "value": 0.08527
+  },
+  {
+   "feature": "NAME_EDUCATION_TYPE",
+   "value": 0.04869
+  },
+  {
+   "feature": "POS_COMPLETED_SHARE",
+   "value": 0.04717
+  },
+  {
+   "feature": "YEARS_BEGINEXPLUATATION_MEDI",
+   "value": 0.04561
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_MAX",
+   "value": 0.04418
+  },
+  {
+   "feature": "CC_DRAWINGS_MEAN",
+   "value": 0.03776
+  },
+  {
+   "feature": "DAYS_BIRTH",
+   "value": 0.03302
+  },
+  {
+   "feature": "CODE_GENDER",
+   "value": 0.03011
+  },
+  {
+   "feature": "AMT_GOODS_PRICE",
+   "value": 0.02672
+  },
+  {
+   "feature": "CREDIT_INCOME_RATIO",
+   "value": 0.01919
+  },
+  {
+   "feature": "ELEVATORS_AVG",
+   "value": 0.01365
+  },
+  {
+   "feature": "FLAG_PHONE",
+   "value": 0.00645
+  },
+  {
+   "feature": "NAME_HOUSING_TYPE",
+   "value": 0.00561
+  },
+  {
+   "feature": "PREV_AMT_CREDIT_MEAN",
+   "value": 0.00154
+  }
+ ],
+ "comparison": {
+  "validation": {
+   "champion": {
+    "n": 1000,
+    "auc": 0.7457717056919088,
+    "cost": 0.524,
+    "approval_rate": 0.747
+   },
+   "challenger": {
+    "n": 1000,
+    "auc": 0.7499227555448085,
+    "cost": 0.553,
+    "approval_rate": 0.718
+   }
+  },
+  "recent": {
+   "champion": {
+    "n": 564,
+    "auc": 0.7419546070460705,
+    "cost": 0.7358156028368794,
+    "approval_rate": 0.7216312056737588
+   },
+   "challenger": {
+    "n": 564,
+    "auc": 0.7395974480578139,
+    "cost": 0.7039007092198581,
+    "approval_rate": 0.6560283687943262
+   }
+  }
+ },
+ "decision": {
+  "verdict": "keep",
+  "failedTests": 1
+ },
+ "fairness": {
+  "gender": [
+   {
+    "group": "F",
+    "n": 669,
+    "approval": 0.7892376681614349,
+    "low": 0.7567243583209088,
+    "high": 0.8184481637110225,
+    "defaultRate": 0.05680119581464873,
+    "wronglyDeclined": 0.18858954041204437
+   },
+   {
+    "group": "M",
+    "n": 331,
+    "approval": 0.6616314199395771,
+    "low": 0.6090627956531353,
+    "high": 0.7104912860380287,
+    "defaultRate": 0.1299093655589124,
+    "wronglyDeclined": 0.2951388888888889
+   }
+  ],
+  "age_band": [
+   {
+    "group": "18-29",
+    "n": 143,
+    "approval": 0.5664335664335665,
+    "low": 0.4845211293810815,
+    "high": 0.6448699968392811,
+    "defaultRate": 0.11188811188811189,
+    "wronglyDeclined": 0.4015748031496063
+   },
+   {
+    "group": "30-39",
+    "n": 282,
+    "approval": 0.7163120567375887,
+    "low": 0.6610646473144407,
+    "high": 0.7657451662326428,
+    "defaultRate": 0.09929078014184398,
+    "wronglyDeclined": 0.24803149606299213
+   },
+   {
+    "group": "40-49",
+    "n": 235,
+    "approval": 0.7617021276595745,
+    "low": 0.7032967841223545,
+    "high": 0.8116888800165558,
+    "defaultRate": 0.07659574468085106,
+    "wronglyDeclined": 0.20276497695852536
+   },
+   {
+    "group": "50-59",
+    "n": 216,
+    "approval": 0.8009259259259259,
+    "low": 0.7426218531411536,
+    "high": 0.8487129988613792,
+    "defaultRate": 0.06018518518518518,
+    "wronglyDeclined": 0.17733990147783252
+   },
+   {
+    "group": "60+",
+    "n": 124,
+    "approval": 0.9032258064516129,
+    "low": 0.8384456460293676,
+    "high": 0.9437723487391584,
+    "defaultRate": 0.04838709677419355,
+    "wronglyDeclined": 0.0847457627118644
+   }
+  ]
+ },
+ "proxyAuc": 0.7424,
+ "tables": [
+  {
+   "name": "application",
+   "features": 121,
+   "auc": 0.7097220542994935,
+   "low": 0.6509649150240888,
+   "high": 0.7668737706329499
+  },
+  {
+   "name": "+bureau",
+   "features": 130,
+   "auc": 0.707048724458953,
+   "low": 0.6497687035376376,
+   "high": 0.7614447211111278
+  },
+  {
+   "name": "+previous_application",
+   "features": 138,
+   "auc": 0.713241714692567,
+   "low": 0.6525861972705939,
+   "high": 0.7695714724071189
+  },
+  {
+   "name": "+bureau_balance",
+   "features": 143,
+   "auc": 0.7153911256196348,
+   "low": 0.6549168620949362,
+   "high": 0.7712031135752572
+  },
+  {
+   "name": "+POS_CASH",
+   "features": 149,
+   "auc": 0.7207915205738926,
+   "low": 0.6608787225844085,
+   "high": 0.7738445339137192
+  },
+  {
+   "name": "+installments",
+   "features": 154,
+   "auc": 0.7270382460806835,
+   "low": 0.6690437789559491,
+   "high": 0.7806579385206882
+  },
+  {
+   "name": "+credit_card",
+   "features": 160,
+   "auc": 0.7306653770201104,
+   "low": 0.6708389457614942,
+   "high": 0.7849129222511813
+  },
+  {
+   "name": "+ratios",
+   "features": 164,
+   "auc": 0.7272666209916844,
+   "low": 0.6658233686883663,
+   "high": 0.7831452974435749
+  }
+ ]
+}
